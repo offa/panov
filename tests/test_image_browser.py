@@ -273,3 +273,37 @@ def test_empty_directory_shows_placeholder(tmp_path: Path, app: QApplication) ->
 
     dock.close()
     app.processEvents()
+
+
+def test_scan_directory_filters_and_sorts(tmp_path: Path) -> None:
+    """Only image files are returned, sorted by lower-case basename."""
+    (tmp_path / "b.PNG").write_bytes(b"")
+    (tmp_path / "A.jpg").write_bytes(b"")
+    (tmp_path / "c.JpEg").write_bytes(b"")
+    (tmp_path / "notes.txt").write_text("not an image")
+    (tmp_path / "nested").mkdir()
+
+    paths = ImageBrowserDock._scan_directory(str(tmp_path))
+
+    assert [os.path.basename(path) for path in paths] == [
+        "A.jpg",
+        "b.PNG",
+        "c.JpEg",
+    ]
+
+
+def test_scan_directory_returns_empty_for_missing_directory(
+    tmp_path: Path,
+) -> None:
+    assert ImageBrowserDock._scan_directory(str(tmp_path / "missing")) == []
+
+
+def test_scan_directory_returns_empty_on_oserror(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def failing_scandir(_path: str) -> None:
+        raise OSError("cannot scan")
+
+    monkeypatch.setattr(os, "scandir", failing_scandir)
+
+    assert ImageBrowserDock._scan_directory(str(tmp_path)) == []
