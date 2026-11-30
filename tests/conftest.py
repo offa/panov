@@ -8,5 +8,17 @@ headless environments (CI, containers) without a display server.
 """
 
 import os
+import sys
+from collections.abc import Iterator
+
+import pytest
+from PySide6.QtWidgets import QApplication
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+
+@pytest.fixture(scope="session")
+def qapp() -> Iterator[QApplication]:
+    """Shared QApplication for tests that construct widgets."""
+    application = QApplication.instance() or QApplication(sys.argv[:1])
+    yield application
