@@ -48,6 +48,10 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.dynamic]
 version = {attr = "panov.__version__"}
 
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["panov*"]
+
 [tool.pytest.ini_options]
 # Make the repository root importable so `import panov` works in tests.
 pythonpath = ["."]
